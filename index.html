@@ -117,11 +117,13 @@
         cas:      { hlavicka: 'cas planovany skutecny',     zaloha: 2  },  // C
         mnozstvi: { hlavicka: 'mnozstvi',                   zaloha: 3  },  // D
         neshodne: { hlavicka: 'mnozstvi neshodne',          zaloha: 4  },  // E
-        cena:     { hlavicka: 'cena celkem',                zaloha: 8  },  // I
         jmeno:    { hlavicka: 'cele jmeno',                 zaloha: 14 },  // O
         prod:     { hlavicka: 'produktivita (%)',           zaloha: 22 },  // W
         stredisko:{ hlavicka: 'identifikator strediska',    zaloha: 36 }   // AK
     };
+
+    // Reálná cena = Čas plánovaný skutečný (sloupec C) × sazba za minutu
+    const SAZBA_KC_ZA_MIN = 16.5;
 
     let vsechnyRadky = [];
 
@@ -234,7 +236,7 @@
             vsechnyRadky = radky.slice(1).map(c => {
                 const mnozstvi = parseCislo(c[idx.mnozstvi]);
                 const neshodne = parseCislo(c[idx.neshodne]);
-                const cena = parseCislo(c[idx.cena]);
+                const cena = parseCislo(c[idx.cas]) * SAZBA_KC_ZA_MIN;
                 return {
                     rok: rokZDatumu(c[idx.datum]),
                     datum: parseDatum(c[idx.datum]),
@@ -314,7 +316,7 @@
         { klic: 'mnozstvi',     text: 'Množství' },
         { klic: 'neshodne',     text: 'Neshodné ks' },
         { klic: 'podilNeshod',  text: '% neshod' },
-        { klic: 'cena',         text: 'Cena celkem' },
+        { klic: 'cena',         text: 'Cena (min × 16,5 Kč)' },
         { klic: 'produktivita', text: 'Orient. produktivita' },
         { klic: 'radku',        text: 'Řádků' }
     ];
@@ -437,7 +439,7 @@
             ${sekceHtml('lide', '👷 Podle lidí', `${tabulky.lide.skupiny.length} lidí · řazeno podle minut`)}
 
             <div class="poznamka">
-                <b>Jak se počítá:</b> Minuty = součet sloupce C (Čas plánovaný skutečný) · Množství = D · Neshodné = E · Cena = I ·
+                <b>Jak se počítá:</b> Minuty = součet sloupce C (Čas plánovaný skutečný) · Množství = D · Neshodné = E · <b>Cena</b> = minuty (C) × ${SAZBA_KC_ZA_MIN.toString().replace('.', ',')} Kč ·
                 <b>Orientační produktivita</b> = sloupec W zprůměrovaný váženě odpracovaným časem (sloupec B) · Středisko = sloupec AK · Jméno = sloupec O.<br>
                 <b>Podíl z minut</b> = minuty řádku ÷ celkové minuty · <b>Hlavní středisko</b> = středisko, kde má člověk nejvíce výkazů (v závorce jeho podíl výkazů).<br>
                 Kliknutím na záhlaví sloupce se tabulka seřadí podle něj (opakované kliknutí obrátí pořadí).
